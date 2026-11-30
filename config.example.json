@@ -1,0 +1,117 @@
+{
+  "topics": {
+    "neuro": {
+      "queries": {
+        "default": [
+          "Neuro-sama Vedal AI VTuber",
+          "Evil Neuro Neuro-sama architecture",
+          "ネウロ様 AI 技術 Vedal",
+          "Neuro-sama autonomous AI memory voice"
+        ],
+        "github": [
+          "Neuro-sama",
+          "AI VTuber Vedal",
+          "AI VTuber memory"
+        ],
+        "arxiv": [
+          "all:\"AI VTuber\"",
+          "all:\"virtual agent\" AND all:\"long-term memory\""
+        ],
+        "youtube": [
+          "Neuro-sama Vedal",
+          "Neuro-sama AI development",
+          "Evil Neuro Vedal",
+          "ネウロ様",
+          "Neuro-sama architecture"
+        ]
+      }
+    },
+    "autonomous_ai": {
+      "queries": {
+        "default": [
+          "autonomous AI agent architecture persistent memory",
+          "lifelong learning autonomous agents",
+          "autonomous AI agent self improvement evaluation",
+          "自律型AI エージェント 長期記憶 認知アーキテクチャ"
+        ],
+        "github": [
+          "autonomous agent memory",
+          "agent architecture planning",
+          "lifelong learning agent",
+          "agent evaluation"
+        ],
+        "arxiv": [
+          "all:\"autonomous agents\" AND all:\"memory\"",
+          "all:\"lifelong learning\" AND all:\"agents\"",
+          "all:\"cognitive architecture\"",
+          "all:\"self-improving agents\""
+        ],
+        "youtube": [
+          "autonomous AI agent architecture",
+          "AI agents persistent memory",
+          "cognitive architecture AI"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "github",
+      "kind": "github",
+      "interval": 3600,
+      "request_delay": 5,
+      "focus_delay": 5
+    },
+    {
+      "id": "arxiv",
+      "kind": "arxiv",
+      "interval": 21600,
+      "request_delay": 5,
+      "focus_delay": 5
+    },
+    {
+      "id": "arxiv-cs-ai",
+      "kind": "rss",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "topics": [
+        "autonomous_ai"
+      ],
+      "modes": [
+        "watch"
+      ],
+      "interval": 21600
+    },
+    {
+      "id": "searx-local",
+      "kind": "searx",
+      "url": "http://127.0.0.1:8080",
+      "enabled": false,
+      "interval": 3600,
+      "request_delay": 5,
+      "focus_delay": 5
+    },
+    {
+      "id": "youtube-search",
+      "kind": "youtube",
+      "enabled": false,
+      "modes": [
+        "focus"
+      ],
+      "interval": 86400,
+      "request_delay": 5,
+      "focus_delay": 5
+    },
+    {
+      "id": "youtube-uploads-example",
+      "kind": "youtube",
+      "enabled": false,
+      "topics": [
+        "neuro"
+      ],
+      "uploads_playlist": "REPLACE_WITH_VERIFIED_UPLOADS_PLAYLIST_ID",
+      "interval": 3600,
+      "request_delay": 5,
+      "focus_delay": 5
+    }
+  ]
+}
