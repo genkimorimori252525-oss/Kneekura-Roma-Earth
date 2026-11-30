@@ -59,15 +59,17 @@
       "id": "github",
       "kind": "github",
       "interval": 3600,
-      "request_delay": 5,
-      "focus_delay": 5
+      "request_delay": 7,
+      "focus_delay": 7,
+      "daily_requests": 300
     },
     {
       "id": "arxiv",
       "kind": "arxiv",
       "interval": 21600,
       "request_delay": 5,
-      "focus_delay": 5
+      "focus_delay": 5,
+      "daily_requests": 250
     },
     {
       "id": "arxiv-cs-ai",
@@ -79,7 +81,8 @@
       "modes": [
         "watch"
       ],
-      "interval": 21600
+      "interval": 21600,
+      "daily_requests": 20
     },
     {
       "id": "searx-local",
@@ -88,7 +91,8 @@
       "enabled": false,
       "interval": 3600,
       "request_delay": 5,
-      "focus_delay": 5
+      "focus_delay": 5,
+      "daily_requests": 300
     },
     {
       "id": "youtube-search",
@@ -99,7 +103,8 @@
       ],
       "interval": 86400,
       "request_delay": 5,
-      "focus_delay": 5
+      "focus_delay": 5,
+      "daily_requests": 60
     },
     {
       "id": "youtube-uploads-example",
@@ -111,7 +116,8 @@
       "uploads_playlist": "REPLACE_WITH_VERIFIED_UPLOADS_PLAYLIST_ID",
       "interval": 3600,
       "request_delay": 5,
-      "focus_delay": 5
+      "focus_delay": 5,
+      "daily_requests": 100
     }
   ]
 }
