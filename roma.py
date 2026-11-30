@@ -218,17 +218,18 @@ def jobs(config, topic, mode):
             yield source, query
 
 def run(db, config, topic, mode, budget, forever=False):
-    tasks = list(jobs(config, topic, mode))
+    topics = list(config["topics"]) if topic == "all" else [topic]
+    tasks = [(t, source, query) for t in topics for source, query in jobs(config, t, mode)]
     if not tasks:
         raise ValueError("No enabled jobs for this topic/mode")
     # Round robin ensures that one source cannot consume the whole research budget.
     used = 0
     while used < budget or forever:
         attempted = False
-        for source, query in tasks:
+        for t, source, query in tasks:
             if not forever and used >= budget:
                 break
-            if collect(db, topic, source, query, mode):
+            if collect(db, t, source, query, mode):
                 used += 1
                 attempted = True
                 time.sleep(max(1, float(source.get("request_delay", 3))))
