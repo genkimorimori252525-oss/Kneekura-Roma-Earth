@@ -131,6 +131,9 @@ CREATE TABLE IF NOT EXISTS evidence(
  topic TEXT NOT NULL, source TEXT NOT NULL, query TEXT NOT NULL, url TEXT NOT NULL,
  first_seen TEXT NOT NULL, last_seen TEXT NOT NULL, observation TEXT NOT NULL,
  PRIMARY KEY(topic, source, query, url), FOREIGN KEY(url) REFERENCES documents(url));
+CREATE TABLE IF NOT EXISTS request_budget(
+ day TEXT NOT NULL, source TEXT NOT NULL, requests INTEGER NOT NULL,
+ PRIMARY KEY(day,source));
 CREATE TABLE IF NOT EXISTS progress(
  topic TEXT NOT NULL, source TEXT NOT NULL, query TEXT NOT NULL, mode TEXT NOT NULL,
  cursor TEXT, done INTEGER NOT NULL DEFAULT 0, pages INTEGER NOT NULL DEFAULT 0,
@@ -153,6 +156,14 @@ def collect(db, topic, source, query, mode, fetch=page):
     cursor, done, pages, failures, due = db.execute(
         "SELECT cursor,done,pages,failures,due FROM progress WHERE topic=? AND source=? AND query=? AND mode=?", key).fetchone()
     if done or due > time.time():
+        return False
+    day = now()[:10]
+    # Reserve an attempt before network I/O, including failed requests.
+    with db:
+        db.execute("INSERT OR IGNORE INTO request_budget VALUES(?,?,0)", (day, source["id"]))
+        changed = db.execute("UPDATE request_budget SET requests=requests+1 WHERE day=? AND source=? AND requests<?",
+                             (day, source["id"], int(source.get("daily_requests", 500)))).rowcount
+    if not changed:
         return False
     try:
         rows, nxt = fetch(source, query, cursor)
@@ -227,6 +238,14 @@ def run(db, config, topic, mode, budget, forever=False):
             time.sleep(10)
     print(f"Requests attempted: {used}")
 
+def status(db, topic):
+    for source, query, mode, cursor, done, pages, failures, due in db.execute(
+        "SELECT source,query,mode,cursor,done,pages,failures,due FROM progress WHERE topic=? ORDER BY mode,source,query", (topic,)):
+        print(json.dumps({"source":source,"query":query,"mode":mode,"cursor":cursor,
+                          "done":bool(done),"pages":pages,"failures":failures,
+                          "next_attempt":dt.datetime.fromtimestamp(due,dt.timezone.utc).isoformat()},ensure_ascii=False))
+    print(json.dumps({"unique_documents":db.execute("SELECT count(DISTINCT url) FROM evidence WHERE topic=?",(topic,)).fetchone()[0]}))
+
 def export(db, topic):
     for (observation, source, query, first, last) in db.execute(
         "SELECT observation,source,query,first_seen,last_seen FROM evidence WHERE topic=? ORDER BY last_seen DESC", (topic,)):
@@ -238,7 +257,7 @@ def main():
     parser.add_argument("--config", default="config.json")
     parser.add_argument("--db", default="data/roma.sqlite")
     sub = parser.add_subparsers(dest="mode", required=True)
-    for mode in ("watch", "focus", "export", "reset-focus"):
+    for mode in ("watch", "focus", "export", "status", "reset-focus"):
         p = sub.add_parser(mode)
         p.add_argument("topic")
         if mode in ("watch", "focus"):
@@ -249,6 +268,8 @@ def main():
     with connect(args.db) as db:
         if args.mode == "export":
             export(db, args.topic)
+        elif args.mode == "status":
+            status(db, args.topic)
         elif args.mode == "reset-focus":
             with db:
                 db.execute("DELETE FROM progress WHERE topic=? AND mode='focus'", (args.topic,))
